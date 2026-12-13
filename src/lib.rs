@@ -379,8 +379,8 @@ mod helpers {
     use tokio::net::UdpSocket;
 
     /// Create a new UDP socket and "connect" it to the gateway socket address for NAT-PMP or PCP.
-    /// `source` is the local address to send from; the OS chooses one when it is `None` or of
-    /// the other IP family.
+    /// `source` is the local address to send from; the OS chooses one when it is `None` or has
+    /// a different IP version than the gateway address.
     /// # Errors
     /// Will return an error if we fail to bind to a local UDP socket or connect to the gateway address.
     pub async fn new_socket(
@@ -390,7 +390,7 @@ mod helpers {
         use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, SocketAddrV4, SocketAddrV6};
 
         // Create a new UDP with an IP protocol matching that of the gateway address.
-        let socket = tokio::net::UdpSocket::bind(match (gateway, source) {
+        let socket = tokio::net::UdpSocket::bind(match (&gateway, source) {
             (GatewayAddress::IpV4(_), Some(IpAddr::V4(source))) => {
                 SocketAddr::V4(SocketAddrV4::new(source, 0))
             }
